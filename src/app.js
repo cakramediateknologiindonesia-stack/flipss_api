@@ -7,6 +7,7 @@ const swaggerUi = require('swagger-ui-express');
 const apiRouter = require('./routers');
 const { swaggerSpec } = require('./utils/swagger');
 const { sendError } = require('./utils/response');
+const { UPLOADS_ROOT } = require('./utils/r2Storage');
 
 const app = express();
 
@@ -27,6 +28,9 @@ app.use(
 app.use(morgan('dev'));
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Serve locally uploaded media files (fallback when R2 is not configured)
+app.use('/uploads', express.static(UPLOADS_ROOT));
 
 // Root welcome
 app.get('/', (_req, res) => {

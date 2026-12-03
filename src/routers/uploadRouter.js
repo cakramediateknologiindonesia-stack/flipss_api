@@ -6,7 +6,12 @@ const { authenticate, requireAdmin } = require('../utils/authMiddleware');
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB direct upload limit; use presigned URL for larger videos
+  limits: { fileSize: 500 * 1024 * 1024 }, // 500 MB direct upload limit
+});
+
+const chunkUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 }, // 25 MB per multipart chunk
 });
 
 /**
@@ -119,5 +124,16 @@ router.get('/presign-stream', authenticate, uploadController.getPresignedStream)
  *         description: Object deleted
  */
 router.delete('/delete', authenticate, requireAdmin, uploadController.deleteMedia);
+
+router.post('/multipart/init', authenticate, requireAdmin, uploadController.initMultipartUpload);
+router.post(
+  '/multipart/part',
+  authenticate,
+  requireAdmin,
+  chunkUpload.single('chunk'),
+  uploadController.uploadMultipartPart
+);
+router.post('/multipart/complete', authenticate, requireAdmin, uploadController.completeMultipartUpload);
+router.post('/multipart/abort', authenticate, requireAdmin, uploadController.abortMultipartUpload);
 
 module.exports = router;
